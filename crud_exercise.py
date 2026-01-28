@@ -7,7 +7,7 @@ app=Flask(__name__)
 #DATABSE CONNECTION:
 connection=pymysql.connect(host="localhost",
                            user="root",
-                           password="Zuvi@3101",
+                           password="Zuva@2007",
                            database="crud_database",
                            cursorclass=pymysql.cursors.DictCursor)
 cursor=connection.cursor()
@@ -15,8 +15,8 @@ cursor=connection.cursor()
 @app.route("/add",methods=["POST"])
 def add_users():
     data=request.json
-    sql="INSERT INTO user(name,email) values(%s,%s)"
-    cursor.execute(sql,data["name"],data["email"])
+    sql="INSERT INTO users(name,email) values(%s,%s)"
+    cursor.execute(sql,(data["name"],data["email"]))
     connection.commit()
     cursor.close()
     connection.close()
@@ -31,16 +31,18 @@ def get_users():
     return jsonify(users)
 
 @app.route("/update/<int:id>",methods=["PUT"])
-def update_user():
-    sql="UPDATE users SET name=%s email=%s WHERE id=%s"
-    cursor.execute(sql,data["name"],data["email"],id)
+def update_user(id):
+    data = request.json
+    sql="UPDATE users SET name=%s,email=%s WHERE id=%s"
+    cursor.execute(sql,(data["name"],data["email"],id))
+    connection.commit()
     cursor.close()
     connection.close()
     return jsonify({"message":"updated successfully"})
 
 @app.route("/delete/<int:id>",methods=["DELETE"])
-def delete_user():
-    cursor.execute("DELETE FROM users WHERE id=%s", (id,))
+def delete_user(id):
+    cursor.execute("DELETE FROM users WHERE id=%s", (id))
     connection.commit()
     cursor.close()
     connection.close()
